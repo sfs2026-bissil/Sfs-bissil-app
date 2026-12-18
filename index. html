@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SFS Bissil School Learning App</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Kenyan CBA-aligned learning for ages 3-15: English, Maths, Science virtual labs and AI literacy.">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f6f8fa;--ink:#0f172a;--muted:#64748b;--brand:#0f766e;--brand2:#14b8a6;--red:#dc2626;--card:#fff;--line:#e2e8f0;--ok:#16a34a;--warn:#f59e0b;--purple:#7c3aed}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;line-height:1.45}
+#app{max-width:760px;margin:0 auto;min-height:100vh;padding:0 14px 96px}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-size:22px}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:15px}
+.who span{font-size:12px;color:var(--muted)}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;transition:.15s;font:inherit;color:inherit}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:26px;display:block;margin-bottom:6px}
+.tile b{display:block;font-size:14px}
+.tile small{color:var(--muted);font-size:11.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;width:100%;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.ghost{background:#eef2f6;color:var(--ink)}
+.btn.sm{padding:9px 14px;font-size:13px;width:auto}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px}
+.bar{height:9px;background:#e8eef3;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px;transition:width .35s}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:50;max-width:760px;margin:0 auto}
+nav.bottom button{background:none;border:0;font:inherit;color:var(--muted);font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;cursor:pointer;border-radius:10px}
+nav.bottom button .ic{font-size:20px}
+nav.bottom button.on{color:var(--brand);background:#eff9f8}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px;margin-bottom:9px;font:inherit;font-size:14.5px;cursor:pointer;transition:.15s}
+.opt:active{transform:scale(.99)}
+.opt.correct{border-color:var(--ok);background:#f0fdf4}
+.opt.wrong{border-color:var(--red);background:#fef2f2}
+.fb{border-radius:12px;padding:11px 13px;font-size:13.5px;margin-bottom:12px}
+.fb.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.fb.no{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.lab-tank{position:relative;height:190px;border-radius:14px;border:2px solid #cfe4e2;background:linear-gradient(#f0f9ff,#e0f2fe);overflow:hidden;margin:12px 0}
+.water{position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(180deg,rgba(56,189,248,.55),rgba(14,165,233,.75));transition:.6s}
+.item{position:absolute;font-size:30px;transition:top .8s cubic-bezier(.4,0,.2,1);z-index:2}
+.chip{display:inline-block;background:#eef2f6;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;margin:0 5px 5px 0;color:var(--muted)}
+.chip.on{background:var(--brand);color:#fff}
+.step{display:flex;gap:10px;margin-bottom:12px}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.step p{margin:2px 0 0;font-size:13.5px;color:#334155}
+.step b{font-size:14px}
+.seqgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.seq{height:88px;border-radius:16px;border:0;font-size:22px;cursor:pointer;transition:.12s;opacity:.55}
+.seq.lit{opacity:1;transform:scale(1.05);box-shadow:0 0 0 4px rgba(20,184,166,.35)}
+.port-item{border-left:3px solid var(--brand);padding:8px 12px;margin-bottom:10px;background:#fbfdfd;border-radius:0 10px 10px 0}
+.port-item b{font-size:13.5px}
+.port-item small{color:var(--muted);font-size:11.5px;display:block}
+.rubric{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.rubric div{background:#eef2f6;border-radius:9px;padding:7px 4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted)}
+.rubric div.on{background:var(--brand);color:#fff}
+.pin{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.pin input{width:52px;height:52px;text-align:center;font-size:22px;border:2px solid var(--line);border-radius:12px;font-family:inherit}
+h3{font-size:14px;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.mini{font-size:12px;color:var(--muted)}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   SFS BISSIL SCHOOL LEARNING APP
+   Offline-first PWA. Vanilla JS. All data local.
+   ============================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const Q = (t, o, a, w) => ({t, o, a, w});
+const today = () => new Date().toISOString().slice(0,10);
+const uid = () => Math.random().toString(36).slice(2,9);
+
+/* ---------- storage ---------- */
+const KEY = 'sfsbissil_v1';
+let S = loadS();
+function loadS(){
+  try{ const r = localStorage.getItem(KEY); if(r) return Object.assign(blank(), JSON.parse(r)); }catch(e){}
+  return blank();
+}
+function blank(){
+  return { profile:null, xp:0, streak:{count:0,last:null}, mastery:{}, lessons:{},
+           labs:{}, ai:{}, portfolio:[], badges:[], brainBest:0 };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- bands ---------- */
+const BANDS = [
+  {id:'b1', name:'Playgroup – PP2', ages:'3–5 yrs'},
+  {id:'b2', name:'Grade 1 – 3',     ages:'6–8 yrs'},
+  {id:'b3', name:'Grade 4 – 6',     ages:'9–11 yrs'},
+  {id:'b4', name:'Grade 7 – 9',     ages:'12–15 yrs'}
+];
+const bandName = id => (BANDS.find(b=>b.id===id)||{}).name || '';
+
+/* ---------- curriculum content ---------- */
+const LESSONS = {
+  b1:{
+    english:[
+      {id:'e_b1_1', title:'Sounds Around Us', strand:'Listening & Speaking', outcome:'Recognise and say letter sounds m, s, a, t.',
+       steps:[{h:'Listen',p:'Say each sound slowly: mmm, sss, aah, ttt.'},{h:'Look',p:'Find the picture that starts with the sound your teacher says.'},{h:'Say it',p:'Say the sound, then say the whole word.'}],
+       quiz:[Q('Which word starts with "m"?',['mat','cat','sat'],0,'"m" is the first sound in mat.'),
+             Q('Which word starts with "s"?',['sun','bun','fun'],0,'"s" is the first sound in sun.'),
+             Q('What is the first sound in "tap"?',['t','a','p'],0,'Say it slowly: t-a-p.')]},
+      {id:'e_b1_2', title:'My Family Words', strand:'Vocabulary', outcome:'Name family members correctly.',
+       steps:[{h:'Learn',p:'mother, father, sister, brother, grandmother, grandfather.'},{h:'Talk',p:'Who is in your family at home?'}],
+       quiz:[Q('Who is your mother\'s mother?',['Grandmother','Sister','Aunt'],0,'Your mother\'s mother is your grandmother.'),
+             Q('Who is your father\'s son?',['Your brother','Your uncle','Your cousin'],0,'Your father\'s son is your brother.'),
+             Q('Which one is a family member?',['Sister','Pencil','Chair'],0,'A sister is family.')]}
+    ],
+    maths:[
+      {id:'m_b1_1', title:'Counting 1 – 10', strand:'Numbers', outcome:'Count and order numbers 1 to 10.',
+       steps:[{h:'Count',p:'Touch each object and count: 1, 2, 3 … 10.'},{h:'Order',p:'Put the numbers in the right order.'}],
+       quiz:[Q('What comes after 4?',['5','3','6'],0,'Count on: 1,2,3,4,5.'),
+             Q('How many apples? 🍎🍎🍎',['2','3','4'],1,'Count them: 1, 2, 3.'),
+             Q('What comes before 7?',['6','8','5'],0,'Count back from 7: 6.')]},
+      {id:'m_b1_2', title:'Shapes Around Me', strand:'Geometry', outcome:'Identify circles, triangles, squares, rectangles.',
+       steps:[{h:'Look',p:'Find shapes in the classroom: a round clock, a square window.'},{h:'Say',p:'Name the shape and count its sides.'}],
+       quiz:[Q('How many sides does a triangle have?',['2','3','4'],1,'A triangle has 3 sides.'),
+             Q('Which shape is round?',['Circle','Square','Triangle'],0,'A circle is round.'),
+             Q('How many sides does a square have?',['3','4','5'],1,'A square has 4 equal sides.')]}
+    ]
+  },
+  b2:{
+    english:[
+      {id:'e_b2_1', title:'Phonics: sh, ch, th', strand:'Phonics', outcome:'Read words with sh, ch and th digraphs.',
+       steps:[{h:'Say',p:'sh – sh – ship. ch – ch – chair. th – th – three.'},{h:'Read',p:'Read each word aloud, one sound at a time.'}],
+       quiz:[Q('Which word has the "sh" sound?',['Ship','Chip','Thin'],0,'"ship" starts with sh.'),
+             Q('Which word has the "ch" sound?',['Chair','Share','Think'],0,'"chair" starts with ch.'),
+             Q('Which word has the "th" sound?',['Three','She','Cherry'],0,'"three" starts with th.')]},
+      {id:'e_b2_2', title:'Reading: The Lost Goat', strand:'Reading Comprehension', outcome:'Read a short story and answer questions.',
+       steps:[{h:'Read',p:'Amina lost her goat. She looked under the mango tree. She looked by the river. At last she heard it bleating behind the maize field. Amina was happy and led the goat home.'},{h:'Think',p:'Where did Amina finally find the goat?'}],
+       quiz:[Q('Who lost a goat?',['Amina','Her mother','Her brother'],0,'The story begins "Amina lost her goat."'),
+             Q('Where did she finally find it?',['Behind the maize field','Under the mango tree','By the river'],0,'She heard it behind the maize field.'),
+             Q('How did Amina feel at the end?',['Happy','Angry','Tired'],0,'"Amina was happy."')]}
+    ],
+    maths:[
+      {id:'m_b2_1', title:'Addition with Carrying', strand:'Numbers', outcome:'Add two-digit numbers with regrouping.',
+       steps:[{h:'Watch',p:'17 + 5: add ones 7 + 5 = 12. Write 2, carry 1. Add tens: 1 + 1 = 2. Answer 22.'},{h:'Try',p:'Use this method for every question.'}],
+       quiz:[Q('17 + 5 = ?',['22','21','23'],0,'7+5=12, carry 1, 1+1=2 → 22.'),
+             Q('26 + 8 = ?',['34','33','35'],0,'6+8=14, carry 1, 2+1=3 → 34.'),
+             Q('48 + 7 = ?',['55','54','56'],0,'8+7=15, carry 1, 4+1=5 → 55.')]},
+      {id:'m_b2_2', title:'Halves and Quarters', strand:'Fractions', outcome:'Find halves and quarters of a number.',
+       steps:[{h:'Halves',p:'A half means divide by 2. Half of 8 is 4.'},{h:'Quarters',p:'A quarter means divide by 4. Quarter of 12 is 3.'}],
+       quiz:[Q('Half of 8?',['4','2','6'],0,'8 ÷ 2 = 4.'),
+             Q('Quarter of 12?',['3','4','6'],0,'12 ÷ 4 = 3.'),
+             Q('Half of 20?',['10','5','15'],0,'20 ÷ 2 = 10.')]}
+    ]
+  },
+  b3:{
+    english:[
+      {id:'e_b3_1', title:'Nouns and Verbs', strand:'Grammar', outcome:'Identify nouns and verbs in sentences.',
+       steps:[{h:'Nouns',p:'A noun names a person, place or thing: Mango, Nairobi, teacher.'},{h:'Verbs',p:'A verb shows an action: run, jump, write.'}],
+       quiz:[Q('Which is a noun?',['Mango','Run','Quickly'],0,'A noun names a thing.'),
+             Q('Which is a verb?',['Jump','Table','Blue'],0,'A verb is an action.'),
+             Q('In "The boy writes", the verb is…',['writes','boy','the'],0,'"writes" is the action.')]},
+      {id:'e_b3_2', title:'Comprehension: Water in Our County', strand:'Reading Comprehension', outcome:'Find the main idea and supporting details.',
+       steps:[{h:'Read',p:'Water is life. In our county, many families walk two kilometres to fetch clean water. During the dry season, rivers become shallow. A new borehole in Bissil has helped many families. Children now spend less time walking for water and more time in school.'},{h:'Think',p:'What is the main idea of the paragraph?'}],
+       quiz:[Q('What is the main idea?',['Clean water helps families and children','Rivers are deep','Boreholes are expensive'],0,'The paragraph is about how water access helps families.'),
+             Q('How far do many families walk?',['Two kilometres','Ten metres','Half a kilometre'],0,'The passage says two kilometres.'),
+             Q('What changed for children?',['They spend more time in school','They stopped going to school','They walk further'],0,'Less time walking for water means more time in school.')]}
+    ],
+    maths:[
+      {id:'m_b3_1', title:'Decimals and Money (KES)', strand:'Measurement', outcome:'Add and compare decimals up to two places.',
+       steps:[{h:'Line up',p:'Write the numbers so the points are in a column.'},{h:'Add',p:'KES 25.50 + KES 14.75 = KES 40.25.'}],
+       quiz:[Q('KES 25.50 + KES 14.75 = ?',['KES 40.25','KES 39.25','KES 40.75'],0,'25.50 + 14.75 = 40.25.'),
+             Q('Which is bigger: 0.7 or 0.65?',['0.7','0.65','Equal'],0,'0.70 is greater than 0.65.'),
+             Q('KES 50.00 − KES 18.50 = ?',['KES 31.50','KES 32.50','KES 31.00'],0,'50.00 − 18.50 = 31.50.')]},
+      {id:'m_b3_2', title:'Area and Perimeter', strand:'Geometry', outcome:'Calculate area and perimeter of rectangles.',
+       steps:[{h:'Area',p:'Area = length × width.'},{h:'Perimeter',p:'Perimeter = 2 × (length + width).'}],
+       quiz:[Q('Rectangle 6 cm by 4 cm. Area?',['24 cm²','20 cm²','10 cm²'],0,'6 × 4 = 24 cm².'),
+             Q('Same rectangle. Perimeter?',['20 cm','24 cm','12 cm'],0,'2 × (6 + 4) = 20 cm.'),
+             Q('Square of side 5 cm. Area?',['25 cm²','20 cm²','10 cm²'],0,'5 × 5 = 25 cm².')]}
+    ]
+  },
+  b4:{
+    english:[
+      {id:'e_b4_1', title:'Active and Passive Voice', strand:'Grammar', outcome:'Change sentences between active and passive voice.',
+       steps:[{h:'Active',p:'The boy kicked the ball. (subject does the action)'},{h:'Passive',p:'The ball was kicked by the boy. (subject receives the action)'}],
+       quiz:[Q('Passive of "The boy kicked the ball"',['The ball was kicked by the boy','The ball kicked the boy','The boy was kicking the ball'],0,'The object becomes the subject.'),
+             Q('Active of "The letter was written by Mary"',['Mary wrote the letter','The letter wrote Mary','Mary was writing'],0,'Mary is the doer.'),
+             Q('Which is passive?',['The window was broken','He broke the window','He breaks windows'],0,'"was broken" is passive.')]},
+      {id:'e_b4_2', title:'Comprehension: Climate and Our Future', strand:'Reading Comprehension', outcome:'Analyse an argument and draw a conclusion.',
+       steps:[{h:'Read',p:'Kenya\'s climate is changing. Rainfall is less predictable, and droughts last longer. Schools can respond by planting trees, harvesting rainwater and using energy-saving stoves. These actions are small, but together they reduce pressure on forests and water supplies. Young people are not just victims of climate change; they are part of the solution.'},{h:'Think',p:'What argument is the writer making about young people?'}],
+       quiz:[Q('What is the writer\'s main argument?',['Young people can act on climate change','Climate change is not real','Only adults can help'],0,'The last sentence states it directly.'),
+             Q('Which action is NOT mentioned?',['Building more factories','Planting trees','Harvesting rainwater'],0,'Factories are not mentioned.'),
+             Q('Why does the writer call the actions "small"?',['To show they are easy to start','To say they are useless','To say they cost nothing'],0,'Small actions add up, as the next sentence says.')]}
+    ],
+    maths:[
+      {id:'m_b4_1', title:'Algebra: Solving for x', strand:'Algebra', outcome:'Solve linear equations in one variable.',
+       steps:[{h:'Isolate',p:'2x + 3 = 11 → subtract 3 → 2x = 8 → divide by 2 → x = 4.'},{h:'Check',p:'Substitute back: 2(4) + 3 = 11 ✓'}],
+       quiz:[Q('2x + 3 = 11. x = ?',['4','5','3'],0,'2x = 8, so x = 4.'),
+             Q('3x − 6 = 9. x = ?',['5','4','6'],0,'3x = 15, so x = 5.'),
+             Q('x/2 + 1 = 5. x = ?',['8','4','10'],0,'x/2 = 4, so x = 8.')]},
+      {id:'m_b4_2', title:'Data: Mean, Median, Mode', strand:'Data & Probability', outcome:'Calculate and interpret mean, median and mode.',
+       steps:[{h:'Mean',p:'Add all values, divide by how many.'},{h:'Median',p:'Order the values, pick the middle one.'},{h:'Mode',p:'The value that appears most often.'}],
+       quiz:[Q('Mean of 4, 6, 8?',['6','5','7'],0,'(4+6+8) ÷ 3 = 6.'),
+             Q('Mode of 2, 3, 3, 5?',['3','2','5'],0,'3 appears most often.'),
+             Q('Median of 1, 4, 7, 9, 12?',['7','4','9'],0,'The middle value is 7.')]}
+    ]
+  }
+};
+
+const AI_LESSONS = [
+  {id:'ai_b1_1', band:'b1', title:'AI Around Me', outcome:'Recognise everyday technology that uses AI.',
+   steps:[{h:'Think',p:'A phone that understands your voice uses AI. A stone does not.'},{h:'Sort',p:'Which things can learn from data? Which cannot?'}],
+   quiz:[Q('Which one uses AI?',['A phone that recognises your voice','A stone','A pencil'],0,'Voice recognition learns from data.'),
+         Q('Is AI magic?',['No, it uses data','Yes','Only in movies'],0,'AI uses data and rules to make decisions.'),
+         Q('What does AI need to learn?',['Data','Water','Sunlight'],0,'Without data, AI cannot learn.')]},
+  {id:'ai_b2_1', band:'b2', title:'Data and Labels', outcome:'Explain that AI learns from labelled examples.',
+   steps:[{h:'Label',p:'Show pictures of cats and dogs. Every picture needs a label.'},{h:'Train',p:'The more correct labels, the better the AI guesses.'}],
+   quiz:[Q('What is a label?',['A name given to an example','A colour','A type of phone'],0,'Labels tell the AI the right answer.'),
+         Q('If all training cats are black, what might the AI get wrong?',['It may not recognise white cats','It will be perfect','Nothing'],0,'This is called bias.'),
+         Q('More good data usually means…',['Better predictions','Worse predictions','No change'],0,'Good data improves learning.')]},
+  {id:'ai_b3_1', band:'b3', title:'How AI Learns', outcome:'Describe pattern recognition and bias in AI.',
+   steps:[{h:'Patterns',p:'AI finds patterns in examples, not rules written by hand.'},{h:'Bias',p:'If the examples are unfair, the AI becomes unfair.'}],
+   quiz:[Q('What does AI need to learn?',['Data','Magic','Water'],0,'AI learns from data.'),
+         Q('What is bias?',['When AI is unfair to some groups','A game','A type of cable'],0,'Bias comes from unbalanced data.'),
+         Q('Who should check AI answers?',['A human','Nobody','The AI itself'],0,'Humans stay responsible.')]},
+  {id:'ai_b4_1', band:'b4', title:'Generative AI & Ethics', outcome:'Use AI tools responsibly and spot misinformation.',
+   steps:[{h:'Prompts',p:'A clear prompt gives the AI context, task and format.'},{h:'Safety',p:'Never share your address, phone number or photos with a chatbot.'},{h:'Verify',p:'AI can be confidently wrong. Always check with a teacher or a reliable source.'}],
+   quiz:[Q('What should you NOT share with an AI chatbot?',['Your home address','A maths question','A story idea'],0,'Personal details must stay private.'),
+         Q('What is a deepfake?',['A fake video or image made with AI','A real photo','A type of magnet'],0,'Deepfakes are AI-generated fakes.'),
+         Q('AI gives you a wrong answer with confidence. What do you do?',['Check another source','Believe it','Share it'],0,'Always verify AI output.')]}
+];
+
+/* ---------- virtual labs ---------- */
+const LABS = [
+  {id:'sinkfloat', bands:['b1','b2'], title:'Sink or Float', strand:'Properties of Matter',
+   outcome:'Classify objects by whether they sink or float in water.',
+   safety:'Safe. Use a bowl of water and small objects. Never leave a child alone with water.',
+   predict:'Which objects will float?',
+   items:[{e:'🪵',n:'Wood',f:true},{e:'🪨',n:'Stone',f:false},{e:'🍋',n:'Lemon',f:true},{e:'🔩',n:'Iron nail',f:false},{e:'🧽',n:'Sponge',f:true},{e:'🥚',n:'Egg',f:false}],
+   run: simSinkFloat},
+  {id:'magnets', bands:['b1','b2'], title:'Magnets: Attract or Repel', strand:'Force & Motion',
+   outcome:'Show that like poles repel and unlike poles attract.',
+   safety:'Safe. Keep magnets away from phones and cards.',
+   predict:'What happens when two north poles face each other?',
+   items:[{e:'🧲',n:'N pole',f:true}], run: simMagnets},
+  {id:'plant', bands:['b2','b3'], title:'Plant Growth', strand:'Living Things',
+   outcome:'Investigate what plants need to grow well.',
+   safety:'Safe. Wash hands after handling soil.',
+   predict:'What happens with no water?',
+   items:[{e:'🌱',n:'Bean',f:true}], run: simPlant},
+  {id:'circuit', bands:['b3'], title:'Simple Circuit', strand:'Energy',
+   outcome:'Build a simple circuit and identify conductors and insulators.',
+   safety:'Use low-voltage cells only. Never use mains electricity.',
+   predict:'Will the bulb light with the switch open?',
+   items:[{e:'💡',n:'Bulb',f:true}], run: simCircuit},
+  {id:'ph', bands:['b3','b4'], title:'Acids and Bases (pH)', strand:'Chemistry',
+   outcome:'Test substances and classify them as acid, neutral or base.',
+   safety:'Teacher demonstration. Wear goggles. Do not taste.',
+   predict:'Is lemon juice an acid or a base?',
+   items:[{e:'🍋',n:'Lemon',f:true}], run: simPH},
+  {id:'density', bands:['b4'], title:'Density and Displacement', strand:'Measurement',
+   outcome:'Determine density using mass and volume by displacement.',
+   safety:'Handle glassware carefully.',
+   predict:'Which is denser: wood or iron?',
+   items:[{e:'📦',n:'Block',f:true}], run: simDensity}
+];
+
+/* ---------- lab simulations ---------- */
+function simSinkFloat(){
+  const L = LABS[0];
+  return `
+  <div class="card">
+    <p class="mini">Tap an object to drop it into the water.</p>
+    <div class="lab-tank" id="tank">
+      <div class="water"></div>
+      ${L.items.map((it,i)=>`<button class="item" data-drop="${i}" style="left:${8+i*15}%;top:8px">${it.e}</button>`).join('')}
+    </div>
+    <div id="res"></div>
+  </div>`;
+}
+function bindSinkFloat(){
+  document.querySelectorAll('[data-drop]').forEach(b=>{
+    b.onclick = () => {
+      const i = +b.dataset.drop, it = LABS[0].items[i];
+      b.style.top = it.f ? '78px' : '120px';
+      b.disabled = true;
+      const r = $('#res');
+      r.innerHTML += `<div class="fb ${it.f?'ok':'no'}">${it.e} <b>${esc(it.n)}</b> — ${it.f?'floats':'sinks'}.</div>`;
+      recordLab('sinkfloat', it.n);
+    };
+  });
+}
+
+function simMagnets(){
+  return `
+  <div class="card center">
+    <p class="mini">Tap a magnet to flip its pole, then bring them together.</p>
+    <div style="font-size:46px;letter-spacing:10px;margin:20px 0" id="mg">🧲 🧲</div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn sm sec" data-flip="0">Flip left (<span id="p0">N</span>)</button>
+      <button class="btn sm sec" data-flip="1">Flip right (<span id="p1">N</span>)</button>
+    </div>
+    <div id="mres" style="margin-top:14px"></div>
+  </div>`;
+}
+function bindMagnets(){
+  let p = ['N','N'];
+  const draw = () => {
+    $('#p0').textContent = p[0]; $('#p1').textContent = p[1];
+    const same = p[0] === p[1];
+    $('#mres').innerHTML = `<div class="fb ${same?'no':'ok'}">${same?'Like poles <b>repel</b> — they push apart.':'Unlike poles <b>attract</b> — they pull together.'}</div>`;
+    recordLab('magnets', same?'repel':'attract');
+  };
+  document.querySelectorAll('[data-flip]').forEach(b=>{
+    b.onclick = () => { const i = +b.dataset.flip; p[i] = p[i]==='N'?'S':'N'; draw(); };
+  });
+  draw();
+}
+
+function simPlant(){
+  return `
+  <div class="card">
+    <div style="font-size:64px;text-align:center;margin:16px 0" id="pl">🌱</div>
+    <label class="mini">Days of growth: <b id="dv">0</b></label>
+    <input type="range" min="0" max="20" value="0" id="days" style="width:100%">
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm sec" id="waterBtn">💧 Water: <span id="wv">Yes</span></button>
+      <button class="btn sm sec" id="lightBtn">☀️ Light: <span id="lv">Yes</span></button>
+    </div>
+    <div id="pres" style="margin-top:12px"></div>
+  </div>`;
+}
+function bindPlant(){
+  let w = true, l = true;
+  const upd = () => {
+    const d = +$('#days').value;
+    $('#dv').textContent = d; $('#wv').textContent = w?'Yes':'No'; $('#lv').textContent = l?'Yes':'No';
+    let h = d;
+    if(!w) h = Math.min(h, 3);
+    if(!l) h = Math.min(h, 6);
+    const size = 40 + h * 6;
+    $('#pl').style.fontSize = Math.min(size, 110) + 'px';
+    let msg = 'Healthy growth.';
+    if(!w) msg = 'No water: the plant stops growing and wilts.';
+    else if(!l) msg = 'No light: the plant grows tall and pale, then weakens.';
+    else if(d >= 14) msg = 'Well grown! Water and light both matter.';
+    $('#pres').innerHTML = `<div class="fb ${w&&l?'ok':'no'}">${msg}</div>`;
+    recordLab('plant', msg);
+  };
+  $('#days').oninput = upd;
+  $('#waterBtn').onclick = () => { w = !w; upd(); };
+  $('#lightBtn').onclick = () => { l = !l; upd(); };
+  upd();
+}
+
+function simCircuit(){
+  return `
+  <div class="card center">
+    <p class="mini">Build a simple series circuit. Tap the switch.</p>
+    <div style="font-size:44px;margin:18px 0" id="cir">🔋 ➖ 🔘 ➖ 💡</div>
+    <button class="btn sm sec" id="swBtn">Switch: <span id="sv">Open</span></button>
+    <div id="cres" style="margin-top:14px"></div>
+  </div>`;
+}
+function bindCircuit(){
+  let closed = false;
+  const upd = () => {
+    $('#sv').textContent = closed ? 'Closed' : 'Open';
+    $('#cir').textContent = closed ? '🔋 ➖ 🔛 ➖ 💡' : '🔋 ➖ 🔘 ➖ ⚫';
+    $('#cres').innerHTML = `<div class="fb ${closed?'ok':'no'}">${closed
+      ? 'The circuit is complete. Current flows and the bulb lights.'
+      : 'The switch is open. The circuit is broken, so no current flows.'}</div>`;
+    recordLab('circuit', closed?'bulb lit':'circuit open');
+  };
+  $('#swBtn').onclick = () => { closed = !closed; upd(); };
+  upd();
+}
+
+function simPH(){
+  const subs = [
+    {n:'Lemon juice', ph:2},{n:'Vinegar', ph:3},{n:'Milk', ph:6},
+    {n:'Pure water', ph:7},{n:'Soap', ph:9},{n:'Baking soda', ph:9},{n:'Bleach', ph:12}
+  ];
+  return `
+  <div class="card">
+    <p class="mini">Choose a substance, then tap "Test".</p>
+    <select id="sub" style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--line);font:inherit">
+      ${subs.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}
+    </select>
+    <div style="height:130px;border-radius:14px;border:2px solid var(--line);margin:12px 0;display:grid;place-items:center;font-size:34px;transition:.4s" id="beaker">🧪</div>
+    <button class="btn" id="testBtn">Test pH</button>
+    <div id="phres" style="margin-top:12px"></div>
+  </div>`;
+}
+function bindPH(){
+  const subs = [
+    {n:'Lemon juice', ph:2},{n:'Vinegar', ph:3},{n:'Milk', ph:6},
+    {n:'Pure water', ph:7},{n:'Soap', ph:9},{n:'Baking soda', ph:9},{n:'Bleach', ph:12}
+  ];
+  const colours = ['#dc2626','#f97316','#f59e0b','#84cc16','#22c55e','#0ea5e9','#6366f1'];
+  $('#testBtn').onclick = () => {
+    const s = subs[+$('#sub').value];
+    const c = colours[Math.min(6, Math.max(0, Math.round(s.ph/2)))];
+    $('#beaker').style.background = c;
+    $('#beaker').textContent = 'pH ' + s.ph;
+    let type = s.ph < 7 ? 'an acid' : s.ph === 7 ? 'neutral' : 'a base';
+    $('#phres').innerHTML = `<div class="fb ok"><b>${esc(s.n)}</b> has pH ${s.ph} — it is <b>${type}</b>.</div>`;
+    recordLab('ph', `${s.n} pH ${s.ph}`);
+  };
+}
+
+function simDensity(){
+  const mats = [
+    {n:'Wood', mass:24, vol:30},
+    {n:'Iron', mass:78, vol:10},
+    {n:'Plastic', mass:18, vol:20},
+    {n:'Aluminium', mass:54, vol:20}
+  ];
+  return `
+  <div class="card">
+    <p class="mini">Choose a material, then measure mass and volume.</p>
+    <select id="mat" style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--line);font:inherit">
+      ${mats.map((m,i)=>`<option value="${i}">${m.n}</option>`).join('')}
+    </select>
+    <div style="text-align:center;font-size:44px;margin:16px 0">🪨</div>
+    <button class="btn" id="measBtn">Measure density</button>
+    <div id="dres" style="margin-top:12px"></div>
+  </div>`;
+}
+function bindDensity(){
+  const mats = [
+    {n:'Wood', mass:24, vol:30},{n:'Iron', mass:78, vol:10},
+    {n:'Plastic', mass:18, vol:20},{n:'Aluminium', mass:54, vol:20}
+  ];
+  $('#measBtn').onclick = () => {
+    const m = mats[+$('#mat').value];
+    const d = (m.mass / m.vol).toFixed(2);
+    const floats = d < 1;
+    $('#dres').innerHTML = `<div class="fb ok">
+      Mass = ${m.mass} g, Volume = ${m.vol} cm³<br>
+      <b>Density = ${d} g/cm³</b><br>
+      ${floats ? 'Less dense than water (1 g/cm³) — it floats.' : 'Denser than water — it sinks.'}
+    </div>`;
+    recordLab('density', `${m.n} = ${d} g/cm³`);
+  };
+}
+
+/* ---------- lab evidence recording ---------- */
+function recordLab(id, obs){
+  const key = 'lab|' + id;
+  if(!S.labs[key]) S.labs[key] = {count:0, obs:[]};
+  S.labs[key].count++;
+  if(S.labs[key].obs.length < 6) S.labs[key].obs.push(obs);
+  S.portfolio.unshift({
+    id: uid(), date: today(), type: 'Experiment',
+    subject: 'Science', title: (LABS.find(l=>l.id===id)||{}).title || id,
+    evidence: obs
+  });
+  if(S.portfolio.length > 80) S.portfolio.length = 80;
+  addXP(3);
+  save();
+}
+
+/* ---------- gamification ---------- */
+function addXP(n){
+  S.xp += n;
+  const t = today();
+  if(S.streak.last !== t){
+    const y = new Date(Date.now()-86400000).toISOString().slice(0,10);
+    S.streak.count = (S.streak.last === y) ? S.streak.count + 1 : 1;
+    S.streak.last = t;
+  }
+  save();
+}
+function masteryKey(sub, id){ return sub + '|' + id; }
+function recordMastery(sub, id, correct, total){
+  const k = masteryKey(sub, id);
+  if(!S.mastery[k]) S.mastery[k] = {c:0, t:0};
+  S.mastery[k].c += correct;
+  S.mastery[k].t += total;
+  save();
+}
+function cbaBand(pct){
+  if(pct >= 80) return 'EE';
+  if(pct >= 60) return 'ME';
+  if(pct >= 40) return 'AE';
+  return 'BE';
+}
+const BAND_LABEL = {EE:'Exceeding Expectation', ME:'Meeting Expectation', AE:'Approaching Expectation', BE:'Below Expectation'};
+
+/* ---------- router ---------- */
+let R = {view:'home', params:{}};
+function go(view, params){ R = {view, params: params||{}}; window.scrollTo(0,0); render(); }
+
+function render(){
+  const app = $('#app');
+  let html = '';
+  switch(R.view){
+    case 'onboard': html = vOnboard(); break;
+    case 'home':    html = vHome(); break;
+    case 'subject': html = vSubject(); break;
+    case 'lesson':  html = vLesson(); break;
+    case 'lab':     html = vLab(); break;
+    case 'labs':    html = vLabs(); break;
+    case 'ai':      html = vAI(); break;
+    case 'brain':   html = vBrain(); break;
+    case 'me':      html = vMe(); break;
+    case 'parent':  html = vParent(); break;
+    case 'portfolio': html = vPortfolio(); break;
+    default: html = vHome();
+  }
+  app.innerHTML = html + navBar();
+  bind();
+}
+
+function navBar(){
+  if(R.view === 'onboard') return '';
+  const items = [
+    ['home','🏠','Home'], ['labs','🔬','Labs'], ['ai','🤖','AI'],
+    ['brain','🧠','Brain'], ['me','👤','Me']
+  ];
+  return `<nav class="bottom">${items.map(([v,i,l])=>{
+    const on = (R.view===v || (v==='home'&&['subject','lesson','portfolio'].includes(R.view))) ? 'on':'';
+    return `<button class="${on}" data-nav="${v}"><span class="ic">${i}</span>${l}</button>`;
+  }).join('')}</nav>`;
+}
+
+/* ---------- views ---------- */
+function vOnboard(){
+  return `
+  <div style="padding-top:40px">
+    <div class="center" style="font-size:56px">🎓</div>
+    <h1 class="center" style="font-size:21px;margin:8px 0 4px">SFS Bissil School</h1>
+    <p class="center mini" style="margin-bottom:24px">Learning App · Ages 3–15 · Kenyan CBA aligned</p>
+
+    <div class="card">
+      <h2>Choose your class</h2>
+      <p style="margin-bottom:12px">Pick the band that matches you.</p>
+      <div class="grid">
+        ${BANDS.map(b=>`
+          <button class="tile" data-band="${b.id}">
+            <span class="ic">${b.id==='b1'?'🧸':b.id==='b2'?'📚':b.id==='b3'?'🧪':'🎯'}</span>
+            <b>${b.name}</b><small>${b.ages}</small>
+          </button>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pick your avatar</h2>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${['🦁','🐘','🦒','🐆','🦓','🐦','🦋','🐢'].map(a=>
+          `<button class="tile" style="width:60px;padding:12px;font-size:24px" data-avatar="${a}">${a}</button>`).join('')}
+      </div>
+    </div>
+
+    <button class="btn" id="startBtn" disabled>Start learning</button>
+    <p class="center mini" style="margin-top:14px">No ads · No data leaves your phone · Works offline</p>
+  </div>`;
+}
+
+function vHome(){
+  const p = S.profile;
+  const band = p.band;
+  const done = Object.keys(S.lessons).length;
+  const total = countLessons(band);
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const next = nextLesson(band);
+
+  return `
+  <header class="top">
+    <div class="avatar">${p.avatar}</div>
+    <div class="who"><b>${esc(p.name||'Learner')}</b><span>${bandName(band)}</span></div>
+    <div class="pill">🔥 ${S.streak.count}</div>
+    <div class="pill">⭐ ${S.xp}</div>
+  </header>
+
+  <div class="card" style="background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border:0">
+    <h2 style="color:#fff">Today's plan</h2>
+    <p style="color:#d1fae5">${next ? 'Next up: ' + esc(next.title) : 'You have finished all lessons in this band! Try a lab.'}</p>
+    <div class="bar" style="background:rgba(255,255,255,.25)"><i style="width:${pct}%;background:#fff"></i></div>
+    <p style="color:#d1fae5;font-size:12px;margin-top:6px">${done} of ${total} lessons complete</p>
+    ${next ? `<button class="btn" style="margin-top:12px;background:#fff;color:#0f766e" data-open-lesson="${next.subject}|${next.id}">Continue →</button>` : ''}
+  </div>
+
+  <h3>Subjects</h3>
+  <div class="grid">
+    <button class="tile" data-sub="english"><span class="ic">📖</span><b>English</b><small>Reading, grammar, phonics</small></button>
+    <button class="tile" data-sub="maths"><span class="ic">🔢</span><b>Mathematics</b><small>Number, algebra, data</small></button>
+    <button class="tile" data-nav="labs"><span class="ic">🔬</span><b>Science Lab</b><small>${labsFor(band).length} virtual experiments</small></button>
+    <button class="tile" data-nav="ai"><span class="ic">🤖</span><b>AI Academy</b><small>AI literacy & ethics</small></button>
+  </div>
+
+  <h3>Brain Boost</h3>
+  <div class="card">
+    <h2>5 minutes a day</h2>
+    <p>Memory, pattern and recall games that strengthen thinking.</p>
+    <button class="btn sec" style="margin-top:12px" data-nav="brain">Play Brain Boost 🧠</button>
+  </div>
+
+  <h3>My portfolio</h3>
+  <div class="card">
+    <p>${S.portfolio.length} evidence items saved for CBA assessment.</p>
+    <button class="btn ghost" style="margin-top:12px" data-nav="portfolio">Open portfolio</button>
+  </div>`;
+}
+
+function vSubject(){
+  const {sub} = R.params;
+  const band = S.profile.band;
+  const lessons = (LESSONS[band] && LESSONS[band][sub]) || [];
+  const icon = sub==='english' ? '📖' : '🔢';
+  const name = sub==='english' ? 'English' : 'Mathematics';
+
+  return `
+  <header class="top">
+    <button class="btn sm ghost" data-back>←</button>
+    <div class="who"><b>${icon} ${name}</b><span>${bandName(band)}</span></div>
+  </header>
+  ${lessons.map(l=>{
+    const done = !!S.lessons[l.id];
+    const m = S.mastery[masteryKey(sub,l.id)];
+    const pct = m && m.t ? Math.round(m.c/m.t*100) : null;
+    return `<div class="card" data-open-lesson="${sub}|${l.id}" style="cursor:pointer">
+      <h2>${done?'✅ ':''}${esc(l.title)}</h2>
+      <p><b>${esc(l.strand)}</b> · ${esc(l.outcome)}</p>
+      ${pct!==null ? `<div class="bar"><i style="width:${pct}%"></i></div><p class="mini" style="margin-top:6px">Mastery ${pct}% · ${cbaBand(pct)}</p>` : ''}
+    </div>`;
+  }).join('') || '<div class="card"><p>No lessons for this band yet.</p></div>'}`;
+}
+
+function vLesson(){
+  const {sub, id} = R.params;
+  const band = S.profile.band;
+  const l = ((LESSONS[band]||{})[sub]||[]).find(x=>x.id===id);
+  if(!l) return '<div class="card"><p>Lesson not found.</p></div>';
+
+  const st = S.lessons[id];
+  const qi = st && st.qi !== undefined ? st.qi : 0;
+  const answered = st && st.answered;
+  const finished = st && st.finished;
+
+  if(finished){
+    const pct = Math.round(st.correct / l.quiz.length * 100);
+    const band_ = cbaBand(pct);
+    return `
+    <header class="top">
+      <button class="btn sm ghost" data-back>←</button>
+      <div class="who"><b>${esc(l.title)}</b><span>Lesson complete</span></div>
+    </header>
+    <div class="card center">
+      <div style="font-size:52px">${pct>=80?'🏆':pct>=60?'🎉':'💪'}</div>
+      <h2>${st.correct} / ${l.quiz.length} correct</h2>
+      <p>${pct}%</p>
+      <div class="rubric">
+        ${['BE','AE','ME','EE'].map(b=>`<div class="${b===band_?'on':''}">${b}</div>`).join('')}
+      </div>
+      <p class="mini" style="margin-top:8px">${BAND_LABEL[band_]}</p>
+    </div>
+    <button class="btn" data-retry="${sub}|${id}">Try again</button>
+    <button class="btn ghost" style="margin-top:8px" data-back>Back to lessons</button>`;
+  }
+
+  if(qi >= l.quiz.length || (st && st.showingSteps === undefined && !st)){
+    // show lesson steps first
+  }
+
+  const showSteps = !st || st.stage === 'steps';
+  if(showSteps){
+    return `
+    <header class="top">
+      <button class="btn sm ghost" data-back>←</button>
+      <div class="who"><b>${esc(l.title)}</b><span>${esc(l.strand)}</span></div>
+    </header>
+    <div class="card">
+      <p class="mini" style="margin-bottom:4px">Learning outcome</p>
+      <p style="color:var(--ink)"><b>${esc(l.outcome)}</b></p>
+    </div>
+    <div class="card">
+      ${l.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><b>${esc(s.h)}</b><p>${esc(s.p)}</p></div></div>`).join('')}
+    </div>
+    <button class="btn" data-start-quiz="${sub}|${id}">Start practice quiz →</button>`;
+  }
+
+  // quiz
+  const q = l.quiz[qi];
+  const chosen = st.answered;
+  return `
+  <header class="top">
+    <button class="btn sm ghost" data-back>←</button>
+    <div class="who"><b>${esc(l.title)}</b><span>Question ${qi+1} of ${l.quiz.length}</span></div>
+  </header>
+  <div class="bar" style="margin-bottom:14px"><i style="width:${Math.round(qi/l.quiz.length*100)}%"></i></div>
+
+  <div class="card">
+    <h2 style="font-size:16.5px">${esc(q.t)}</h2>
+  </div>
+
+  ${chosen !== undefined && chosen !== null ? `<div class="fb ${chosen===q.a?'ok':'no'}">
+      ${chosen===q.a?'✅ Correct!':'❌ Not quite.'} ${esc(q.w)}
+    </div>` : ''}
+
+  ${q.o.map((o,i)=>{
+    let cls = 'opt';
+    if(chosen !== undefined && chosen !== null){
+      if(i===q.a) cls += ' correct';
+      else if(i===chosen) cls += ' wrong';
+    }
+    return `<button class="${cls}" ${chosen!==null&&chosen!==undefined?'disabled':''} data-answer="${i}">${esc(o)}</button>`;
+  }).join('')}
+
+  ${chosen !== null && chosen !== undefined ? `<button class="btn" data-next-q>${qi+1 < l.quiz.length ? 'Next question →' : 'See my result'}</button>` : ''}`;
+}
+
+function vLabs(){
+  const band = S.profile.band;
+  const list = labsFor(band);
+  return `
+  <header class="top">
+    <div class="who"><b>🔬 Science Lab</b><span>${bandName(band)} · ${list.length} experiments</span></div>
+  </header>
+  ${list.map(l=>{
+    const done = S.labs['lab|'+l.id];
+    return `<div class="card" data-lab="${l.id}" style="cursor:pointer">
+      <h2>${done?'✅ ':''}${esc(l.title)}</h2>
+      <p><b>${esc(l.strand)}</b> · ${esc(l.outcome)}</p>
+      ${done?`<p class="mini" style="margin-top:6px">${done.count} observations recorded</p>`:''}
+    </div>`;
+  }).join('') || '<div class="card"><p>No labs for this band.</p></div>'}`;
+}
+
+function vLab(){
+  const {id} = R.params;
+  const l = LABS.find(x=>x.id===id);
+  if(!l) return '<div class="card"><p>Lab not found.</p></div>';
+  return `
+  <header class="top">
+    <button class="btn sm ghost" data-back>←</button>
+    <div class="who"><b>${esc(l.title)}</b><span>${esc(l.strand)}</span></div>
+  </header>
+  <div class="card">
+    <p class="mini">Learning outcome</p>
+    <p style="color:var(--ink)"><b>${esc(l.outcome)}</b></p>
+    <p class="mini" style="margin-top:10px">⚠️ Safety</p>
+    <p>${esc(l.safety)}</p>
+  </div>
+  <div class="card">
+    <p class="mini">Pre-lab prediction</p>
+    <p style="color:var(--ink)"><b>${esc(l.predict)}</b></p>
+  </div>
+  ${l.run()}
+  <div class="card">
+    <h2>Record your conclusion</h2>
+    <p style="margin-bottom:10px">Write one sentence about what you observed. This is your CBA evidence.</p>
+    <textarea id="concl" rows="3" style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--line);font:inherit"
+      placeholder="I observed that …"></textarea>
+    <button class="btn" style="margin-top:10px" data-save-concl="${l.id}">Save to portfolio</button>
+  </div>`;
+}
+
+function vAI(){
+  const band = S.profile.band;
+  const list = AI_LESSONS.filter(a=>a.band===band);
+  return `
+  <header class="top">
+    <div class="who"><b>🤖 AI Academy</b><span>AI literacy for ${bandName(band)}</span></div>
+  </header>
+  <div class="card" style="background:#f5f3ff;border-color:#ddd6fe">
+    <h2>What is AI?</h2>
+    <p>AI is a computer program that learns patterns from data to help make decisions. It is not magic, and it can be wrong. Your teacher and you stay in charge.</p>
+  </div>
+  ${list.map(a=>{
+    const done = S.ai[a.id];
+    return `<div class="card" data-ai="${a.id}" style="cursor:pointer">
+      <h2>${done?'✅ ':''}${esc(a.title)}</h2>
+      <p>${esc(a.outcome)}</p>
+    </div>`;
+  }).join('')}
+  <div class="card">
+    <h2>🛡️ AI safety rules</h2>
+    <p>1. Never share your name, address or photos with a chatbot.<br>
+       2. AI can be confidently wrong — always check.<br>
+       3. Tell a teacher or parent if something feels wrong.</p>
+  </div>`;
+}
+
+function vBrain(){
+  const best = S.brainBest || 0;
+  return `
+  <header class="top">
+    <div class="who"><b>🧠 Brain Boost</b><span>Memory · Pattern · Recall</span></div>
+    <div class="pill">Best: ${best}</div>
+  </header>
+  <div class="card">
+    <h2>Sequence memory</h2>
+    <p>Watch the tiles light up, then repeat the pattern. Each round adds one more step.</p>
+    <div class="seqgrid" id="seqgrid">
+      ${[0,1,2,3].map(i=>`<button class="seq" data-seq="${i}" style="background:${
+        ['#0f766e','#dc2626','#7c3aed','#f59e0b'][i]}"></button>`).join('')}
+    </div>
+    <div id="seqmsg" class="center mini">Tap "Start" to begin.</div>
+    <button class="btn" id="seqStart" style="margin-top:12px">Start</button>
+  </div>
+  <div class="card">
+    <h2>Quick recall</h2>
+    <p>How many can you answer in 30 seconds?</p>
+    <button class="btn sec" style="margin-top:12px" data-quick>Play quick recall</button>
+  </div>`;
+}
+
+function vMe(){
+  const p = S.profile;
+  return `
+  <header class="top">
+    <div class="avatar">${p.avatar}</div>
+    <div class="who"><b>${esc(p.name||'Learner')}</b><span>${bandName(p.band)}</span></div>
+  </header>
+  <div class="card">
+    <h2>⭐ ${S.xp} XP</h2>
+    <p>🔥 ${S.streak.count} day streak · 📁 ${S.portfolio.length} portfolio items</p>
+  </div>
+  <div class="card" data-nav="portfolio" style="cursor:pointer">
+    <h2>📁 My CBA Portfolio</h2>
+    <p>Evidence for assessment</p>
+  </div>
+  <div class="card" data-nav="parent" style="cursor:pointer">
+    <h2>👨‍👩‍👧 Parent / Teacher Dashboard</h2>
+    <p>PIN protected</p>
+  </div>
+  <div class="card">
+    <h2>About</h2>
+    <p>SFS Bissil School Learning App · Version 1.0<br>Kenyan CBA aligned · Ages 3–15<br>No ads · Offline first</p>
+  </div>`;
+}
+
+function vPortfolio(){
+  const items = S.portfolio;
+  return `
+  <header class="top">
+    <button class="btn sm ghost" data-back>←</button>
+    <div class="who"><b>📁 CBA Portfolio</b><span>${items.length} items</span></div>
+  </header>
+  ${items.length ? items.map(i=>`
+    <div class="port-item">
+      <b>${esc(i.title)}</b>
+      <small>${esc(i.subject)} · ${esc(i.type)} · ${esc(i.date)}</small>
+      <p style="margin:4px 0 0;font-size:13px">${esc(i.evidence)}</p>
+    </div>`).join('') : '<div class="card"><p>No evidence yet. Complete a lab or lesson to add some.</p></div>'}
+  <button class="btn ghost" style="margin-top:12px" data-export>Export portfolio</button>`;
+}
+
+let parentUnlocked = false;
+function vParent(){
+  if(!parentUnlocked){
+    return `
+    <header class="top">
+      <button class="btn sm ghost" data-back>←</button>
+      <div class="who"><b>Parent / Teacher</b><span>Enter PIN</span></div>
+    </header>
+    <div class="card center">
+      <p>Default PIN: <b>2468</b></p>
+      <div class="pin">
+        <input id="pin" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button class="btn" data-pin-check>Unlock</button>
+    </div>`;
+  }
+  const rows = Object.entries(S.mastery).map(([k,v])=>{
+    const [sub,id] = k.split('|');
+    const pct = v.t ? Math.round(v.c/v.t*100) : 0;
+    return `<div class="card">
+      <b style="font-size:13.5px">${esc(id)}</b>
+      <p class="mini">${esc(sub)} · ${v.c}/${v.t} correct · ${pct}% · ${cbaBand(pct)}</p>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('') || '<div class="card"><p>No assessment data yet.</p></div>';
+
+  return `
+  <header class="top">
+    <button class="btn sm ghost" data-back>←</button>
+    <div class="who"><b>Parent / Teacher</b><span>${esc(S.profile.name||'Learner')} · ${bandName(S.profile.band)}</span></div>
+  </header>
+  <div class="card">
+    <h2>Summary</h2>
+    <p>${S.xp} XP · ${S.streak.count} day streak · ${Object.keys(S.lessons).length} lessons · ${S.portfolio.length} evidence items</p>
+  </div>
+  <h3>Mastery by lesson</h3>
+  ${rows}
+  <h3>Data controls</h3>
+  <button class="btn ghost" data-export>Export all data (JSON)</button>
+  <button class="btn ghost" style="margin-top:8px;color:var(--red)" data-reset>Reset all progress</button>`;
+}
+
+/* ---------- helpers ---------- */
+function countLessons(band){
+  const b = LESSONS[band] || {};
+  return (b.english||[]).length + (b.maths||[]).length;
+}
+function nextLesson(band){
+  const b = LESSONS[band] || {};
+  for(const sub of ['english','maths']){
+    for(const l of (b[sub]||[])){
+      if(!S.lessons[l.id]) return {subject:sub, id:l.id, title:l.title};
+    }
+  }
+  return null;
+}
+function labsFor(band){ return LABS.filter(l=>l.bands.includes(band)); }
+
+/* ---------- binding ---------- */
+function bind(){
+  const app = $('#app');
+
+  app.onclick = (e) => {
+    const el = e.target.closest('[data-nav],[data-band],[data-avatar],[data-sub],[data-open-lesson],[data-lab],[data-ai],[data-answer],[data-next-q],[data-start-quiz],[data-retry],[data-save-concl],[data-back],[data-pin-check],[data-export],[data-reset],[data-drop],[data-flip],[data-quick]');
+    if(!el) return;
+    const d = el.dataset;
+
+    if(d.nav){ go(d.nav); return; }
+    if(d.back){ history.length > 1 ? go('home') : go('home'); return; }
+
+    if(d.band !== undefined && d.avatar === undefined){
+      pendingBand = d.band;
+      document.querySelectorAll('[data-band]').forEach(b=>b.style.outline='');
+      el.style.outline = '3px solid var(--brand)';
+      $('#startBtn').disabled = !(pendingBand && pendingAvatar);
+      return;
+    }
+    if(d.avatar !== undefined){
+      pendingAvatar = d.avatar;
+      document.querySelectorAll('[data-avatar]').forEach(b=>b.style.outline='');
+      el.style.outline = '3px solid var(--brand)';
+      $('#startBtn').disabled = !(pendingBand && pendingAvatar);
+      return;
+    }
+    if(el.id === 'startBtn'){
+      S.profile = {band: pendingBand, avatar: pendingAvatar, name: ''};
+      save(); go('home'); return;
+    }
+
+    if(d.sub){ go('subject', {sub:d.sub}); return; }
+
+    if(d.openLesson){
+      const [sub,id] = d.openLesson.split('|');
+      go('lesson', {sub, id}); return;
+    }
+    if(d.startQuiz){
+      const [sub,id] = d.startQuiz.split('|');
+      if(!S.lessons[id]) S.lessons[id] = {stage:'quiz', qi:0, correct:0, answered:null, finished:false};
+      else { S.lessons[id].stage = 'quiz'; S.lessons[id].qi = 0; S.lessons[id].correct = 0; S.lessons[id].answered = null; S.lessons[id].finished = false; }
+      save(); render(); return;
+    }
+    if(d.answer !== undefined){
+      const [sub,id] = [R.params.sub, R.params.id];
+      const l = ((LESSONS[S.profile.band]||{})[sub]||[]).find(x=>x.id===id);
+      const st = S.lessons[id];
+      const q = l.quiz[st.qi];
+      st.answered = +d.answer;
+      if(st.answered === q.a) st.correct++;
+      save(); render(); return;
+    }
+    if(d.nextQ !== undefined || el.hasAttribute('data-next-q')){
+      const [sub,id] = [R.params.sub, R.params.id];
+      const l = ((LESSONS[S.profile.band]||{})[sub]||[]).find(x=>x.id===id);
+      const st = S.lessons[id];
+      if(st.qi + 1 < l.quiz.length){
+        st.qi++; st.answered = null;
+      } else {
+        st.finished = true;
+        st.stage = 'done';
+        recordMastery(sub, id, st.correct, l.quiz.length);
+        addXP(st.correct * 2 + 5);
+        S.portfolio.unshift({
+          id: uid(), date: today(), type:'Quiz', subject: sub==='english'?'English':'Mathematics',
+          title: l.title, evidence: `${st.correct}/${l.quiz.length} correct (${Math.round(st.correct/l.quiz.length*100)}%) — ${BAND_LABEL[cbaBand(Math.round(st.correct/l.quiz.length*100))]}`
+        });
+      }
+      save(); render(); return;
+    }
+    if(d.retry){
+      const [sub,id] = d.retry.split('|');
+      S.lessons[id] = {stage:'steps', qi:0, correct:0, answered:null, finished:false};
+      save(); render(); return;
+    }
+
+    if(d.lab){ go('lab', {id:d.lab}); return; }
+    if(d.saveConcl){
+      const txt = ($('#concl') || {}).value || '';
+      if(!txt.trim()){ alert('Please write a conclusion first.'); return; }
+      const l = LABS.find(x=>x.id===d.saveConcl);
+      S.portfolio.unshift({
+        id: uid(), date: today(), type:'Conclusion', subject:'Science',
+        title: l ? l.title : d.saveConcl, evidence: txt.trim()
+      });
+      addXP(5); save();
+      alert('Saved to your CBA portfolio ✅');
+      go('labs'); return;
+    }
+
+    if(d.ai){
+      const a = AI_LESSONS.find(x=>x.id===d.ai);
+      S.ai[d.ai] = true;
+      S.portfolio.unshift({
+        id: uid(), date: today(), type:'AI Lesson', subject:'AI Academy',
+        title: a.title, evidence: a.outcome
+      });
+      addXP(4); save();
+      alert('AI lesson recorded: ' + a.title + '\n\nKey idea: ' + a.outcome);
+      render(); return;
+    }
+
+    if(d.pinCheck !== undefined || el.hasAttribute('data-pin-check')){
+      const v = ($('#pin')||{}).value || '';
+      if(v === '2468'){ parentUnlocked = true; render(); }
+      else alert('Wrong PIN. Default is 2468.');
+      return;
+    }
+    if(d.export !== undefined || el.hasAttribute('data-export')){
+      const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'sfs-bissil-portfolio-' + today() + '.json';
+      a.click(); URL.revokeObjectURL(url);
+      return;
+    }
+    if(d.reset !== undefined || el.hasAttribute('data-reset')){
+      if(confirm('Reset all progress? This cannot be undone.')){
+        localStorage.removeItem(KEY); S = blank(); parentUnlocked = false; go('onboard');
+      }
+      return;
+    }
+    if(d.drop !== undefined){
+      // handled by bindSinkFloat
+      return;
+    }
+    if(d.flip !== undefined){
+      return;
+    }
+    if(d.quick !== undefined || el.hasAttribute('data-quick')){
+      startQuickRecall(); return;
+    }
+  };
+
+  // Start button on onboarding
+  const sb = $('#startBtn');
+  if(sb) sb.onclick = () => {
+    if(!pendingBand || !pendingAvatar) return;
+    S.profile = {band: pendingBand, avatar: pendingAvatar, name: ''};
+    save(); go('home');
+  };
+
+  // lab-specific bindings
+  if(R.view === 'lab'){
+    const id = R.params.id;
+    if(id === 'sinkfloat') bindSinkFloat();
+    if(id === 'magnets') bindMagnets();
+    if(id === 'plant') bindPlant();
+    if(id === 'circuit') bindCircuit();
+    if(id === 'ph') bindPH();
+    if(id === 'density') bindDensity();
+  }
+
+  if(R.view === 'brain') bindBrain();
+}
+
+let pendingBand = null, pendingAvatar = null;
+
+/* ---------- Brain Boost ---------- */
+let brainState = null;
+function bindBrain(){
+  const startBtn = $('#seqStart');
+  if(!startBtn) return;
+  startBtn.onclick = () => {
+    brainState = {seq:[], round:0, playing:false, input:[]};
+    nextRound();
+  };
+}
+function nextRound(){
+  brainState.round++;
+  brainState.seq.push(Math.floor(Math.random()*4));
+  brainState.input = [];
+  $('#seqmsg').textContent = 'Watch carefully…';
+  let i = 0;
+  const cols = ['#0f766e','#dc2626','#7c3aed','#f59e0b'];
+  const step = () => {
+    if(i >= brainState.seq.length){
+      $('#seqmsg').textContent = 'Your turn — repeat the pattern.';
+      brainState.playing = true;
+      return;
+    }
+    const idx = brainState.seq[i];
+    const el = document.querySelector(`[data-seq="${idx}"]`);
+    el.classList.add('lit');
+    setTimeout(()=>{ el.classList.remove('lit'); i++; setTimeout(step, 180); }, 420);
+  };
+  setTimeout(step, 600);
+}
+function bindSeqClicks(){
+  document.querySelectorAll('[data-seq]').forEach(b=>{
+    b.onclick = () => {
+      if(!brainState || !brainState.playing) return;
+      const i = +b.dataset.seq;
+      brainState.input.push(i);
+      const pos = brainState.input.length - 1;
+      if(brainState.seq[pos] !== i){
+        $('#seqmsg').innerHTML = `<b style="color:var(--red)">Wrong! You reached round ${brainState.round-1}.</b>`;
+        brainState.playing = false;
+        if(brainState.round - 1 > (S.brainBest||0)){
+          S.brainBest = brainState.round - 1; save();
+        }
+        return;
+      }
+      b.classList.add('lit');
+      setTimeout(()=>b.classList.remove('lit'), 160);
+      if(brainState.input.length === brainState.seq.length){
+        brainState.playing = false;
+        addXP(2);
+        $('#seqmsg').textContent = 'Correct! Next round…';
+        setTimeout(nextRound, 900);
+      }
+    };
+  });
+}
+
+function startQuickRecall(){
+  const qs = [
+    Q('7 + 8 = ?', ['15','14','16'], 0, '7 + 8 = 15.'),
+    Q('Half of 18?', ['9','8','6'], 0, '18 ÷ 2 = 9.'),
+    Q('Which is a noun?', ['Chair','Run','Quickly'], 0, 'A chair is a thing.'),
+    Q('Water freezes at?', ['0°C','100°C','50°C'], 0, 'Water freezes at 0°C.'),
+    Q('3 × 4 = ?', ['12','7','9'], 0, '3 × 4 = 12.'),
+    Q('Which is a verb?', ['Write','Book','Red'], 0, 'Write is an action.')
+  ];
+  let i = 0, score = 0;
+  const ask = () => {
+    if(i >= qs.length){
+      alert(`Quick recall: ${score}/${qs.length} correct!`);
+      addXP(score * 2);
+      S.brainBest = Math.max(S.brainBest||0, score);
+      save(); render(); return;
+    }
+    const q = qs[i];
+    const pick = prompt(`${q.t}\n\n${q.o.map((o,j)=>`${j+1}. ${o}`).join('\n')}\n\nType 1, 2 or 3:`);
+    if(pick !== null){
+      const idx = parseInt(pick,10) - 1;
+      if(idx === q.a) score++;
+    }
+    i++; ask();
+  };
+  ask();
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  render();
+  if(!S.profile) go('onboard');
+  // attach sequence clicks after each brain render
+  const obs = new MutationObserver(() => {
+    if(R.view === 'brain') bindSeqClicks();
+  });
+  obs.observe($('#app'), {childList:true, subtree:true});
+  if(R.view === 'brain') bindSeqClicks();
+
+  // service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+boot();
+</script>
+</body>
+</html>
